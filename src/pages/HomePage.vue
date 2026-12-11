@@ -27,6 +27,7 @@ function projectTitleFor(task) {
       <section class="tf3-hero">
         <div class="tf3-eyebrow">TASKFLOW / DASHBOARD</div>
         <h1>Панель керування</h1>
+        <f7-button fill href="/server-data/">Серверні дані</f7-button>
         <p>Контролюйте виконання завдань і пріоритети. Проєктів: {{ projectCount }}.</p>
       </section>
 

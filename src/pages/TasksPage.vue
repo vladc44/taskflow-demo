@@ -27,6 +27,19 @@ const {
 
 const { projects } = storeToRefs(projectStore)
 
+const boardView = ref(false)
+const columns = computed(() => {
+  if (!boardView.value) return [{ key: 'list', tasks: visibleTasks.value }]
+  return [
+    { key: 'todo', title: 'Заплановано' },
+    { key: 'progress', title: 'У роботі' },
+    { key: 'done', title: 'Виконано' },
+  ].map(column => ({
+    ...column,
+    tasks: visibleTasks.value.filter(task => task.status === column.key),
+  }))
+})
+
 const showForm = ref(false)
 const editingId = ref(null)
 const newProjectTitle = ref('')
@@ -168,14 +181,19 @@ function createProject() {
         <div class="tf3-section-heading">
           <div>
             <div class="tf3-eyebrow">TASK LIST</div>
-            <h2>Список завдань</h2>
+            <h2>{{ boardView ? 'Kanban-дошка' : 'Список завдань' }}</h2>
           </div>
           <div class="tf3-counter">Показано: {{ visibleTasks.length }} із {{ tasks.length }}</div>
         </div>
 
-        <div v-if="visibleTasks.length" class="tf3-task-grid">
+        <button type="button" class="tf5-btn" :aria-pressed="boardView" @click="boardView = !boardView">
+          {{ boardView ? 'Показати списком' : 'Показати Kanban-дошку' }}
+        </button>
+        <div v-if="visibleTasks.length || boardView" :class="{ 'kanban-board': boardView }">
+          <section v-for="column in columns" :key="column.key" :class="boardView ? 'kanban-column' : 'tf3-task-grid'">
+            <h3 v-if="boardView">{{ column.title }} ({{ column.tasks.length }})</h3>
           <TaskCard
-            v-for="task in visibleTasks"
+            v-for="task in column.tasks"
             :key="task.id"
             :task="task"
             :project-title="projectStore.projectTitle(task.projectId)"
@@ -184,6 +202,7 @@ function createProject() {
             @edit="startEdit"
             @delete="handleDelete"
           />
+          </section>
         </div>
         <div v-else class="tf5-empty">
           <p>За поточними умовами завдань не знайдено.</p>
@@ -196,3 +215,9 @@ function createProject() {
     <AppTabbar active="tasks" />
   </f7-page>
 </template>
+<style scoped>
+.kanban-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.kanban-column { min-width: 0; padding: 10px; background: #f1f4f8; border-radius: 10px; }
+.kanban-column > * { margin-bottom: 10px; }
+@media (max-width: 840px) { .kanban-board { grid-template-columns: 1fr; } }
+</style>
